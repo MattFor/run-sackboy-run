@@ -57,7 +57,7 @@ gaddr g_texts_slot = 0;  // holds the table's address once the game has loaded i
 u32 get_loc(i32 id, i32 language) {
     static const gaddr options = hle::static_string("PLAYER NAME");
     static const gaddr start = hle::static_string("CHANGE NAME");
-    static const gaddr results = hle::static_string("CHANGE YOUR\r\nPLAYER NAME");
+    static const gaddr results = hle::static_string("CHANGE THE\r\nPLAYER NAME");
     static const gaddr edition = hle::static_string(EDITION_NAME " v" EDITION_VERSION);
     static const gaddr support = hle::static_string(EDITION_SUPPORT);
     if (id == 0x1d3) return options;

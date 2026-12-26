@@ -1,11 +1,11 @@
 game	Run Sackboy! Run!
 package	com.playstation.runsackboyrun
-version	105	1.1.0
-sources	749924d9a9e97eb6d51aa203397836f3207484a8b58da8e233e635b6508f2e75
+version	106	1.1.0
+sources	aed920d8c81e6a082e84a5ae76a1069dd784f44a361a55a6a253c5814febd4d7
 input	3d7baa54c1457b1d905dae9559423dfb743a99678b484be83c6f346b8f4921a4	APK of Run Sackboy! Run! 1.0.4 (com.playstation.runsackboyrun)	20868591
 input	4882c0c9efa012cf0789a80e0dd6e670ef9f09fef6d594890f75f05db2478ce9	main.25.com.playstation.runsackboyrun.obb	255469712
 input	e4dea65cd94e35ee74056d6cba9807bfd0972a7dcafced791a572fc7ad774783	patch.42.com.playstation.runsackboyrun.obb	29929420
-file	AndroidManifest.xml	deflated	delta	0	AndroidManifest.xml	0.delta	256947a0b58a2c1cb5567d17f0d55133a0b236486c9a5108396f8ec1e1463cce
+file	AndroidManifest.xml	deflated	delta	0	AndroidManifest.xml	0.delta	f38808689fa4055bb580e40c7f5ca7f2478d462370f76d6bff5d1e3e889a8e36
 file	res/drawable/icon.png	stored	same	0	res/drawable/icon.png
 file	res/drawable-mdpi-v4/icon.png	stored	same	0	res/drawable-mdpi-v4/icon.png
 file	res/drawable-hdpi-v4/icon.png	stored	same	0	res/drawable-hdpi-v4/icon.png

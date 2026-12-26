@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  # A rehearsal: a manual run builds and signs the APK and publishes nothing.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  patcher:
+    needs: ci
+    # The patcher app is made by the scripts of this commit
+    uses: MattFor/android-game-ports/.github/workflows/patcher.yml@e55b26dfb26c3235cbc8fb99209dca577b995997
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      games: patcher/run-sackboy-run
+      packages: platforms;android-35 cmake;3.22.1
+    secrets:
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}

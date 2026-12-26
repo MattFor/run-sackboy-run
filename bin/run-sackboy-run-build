@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# run-sackboy-run-build: rebuild Run Sackboy! Run! 1.0.4 from your own copy, as one app for 64-bit Android phones.
+# run-sackboy-run-build: rebuild Run Sackboy! Run! 1.0.4 from the player's own copy, as one app for 64-bit Android phones.
 set -euo pipefail
 here=$(dirname "$(dirname "$(readlink -f "$0")")")/android
 
 usage() {
     cat <<'EOF'
 run-sackboy-run-build GAME_APK OBB_DIR [OUT.apk]
-  GAME_APK   your own com.playstation.runsackboyrun 1.0.4 (version code 42)
+  GAME_APK   the original com.playstation.runsackboyrun 1.0.4 (version code 42)
   OBB_DIR    the folder with its files main.25 and patch.42 (.obb)
   OUT.apk    default: run-sackboy-run-VERSION.apk in this folder
+run-sackboy-run-build --parts DIR
+             only the files that are built from source, for the patcher app; needs no file of the game
 
 ANDROID_HOME=DIR        Android SDK: platform android-35, build-tools 36.0.0, cmake 3.22.1
 ANDROID_NDK_HOME=DIR    Android NDK r27; default: the newest 27.* in ANDROID_HOME/ndk
@@ -36,13 +38,17 @@ esac
     usage >&2
     exit 2
 }
+parts=''
+[[ $1 != --parts ]] || parts=$(realpath -m "$2")
 
 version=${EDITION_VERSION:-$(sed -n '/^## \[\([0-9.]*\)\].*/{s//\1/p;q}' "$here/../CHANGELOG.md")}
 version=${version:-1.0.0} # no release yet
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "EDITION_VERSION is not X.Y.Z: $version"
-[[ -f $1 ]] || die "no file $1"
-[[ -d $2 ]] || die "no folder $2"
-game=$(realpath "$1") obb=$(realpath "$2") out=$(realpath -m "${3:-run-sackboy-run-$version.apk}")
+if [[ -z $parts ]]; then
+    [[ -f $1 ]] || die "no file $1"
+    [[ -d $2 ]] || die "no folder $2"
+    game=$(realpath "$1") obb=$(realpath "$2") out=$(realpath -m "${3:-run-sackboy-run-$version.apk}")
+fi
 app_id=${APP_ID:-com.playstation.runsackboyrun}
 sdk=${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}
 ndk=${ANDROID_NDK_HOME:-$(printf '%s\n' "$sdk"/ndk/27.* | sort -V | tail -n 1)}
@@ -65,13 +71,15 @@ cd "$work"
 rm -rf apk classes res
 mkdir -p apk/lib/arm64-v8a apk/assets/obb apk/assets/licenses classes res/values
 
-echo "== game files"
-unzip -qo "$game" 'assets/fonts/*' -d apk
-unzip -qo "$game" 'res/raw/*.mp3' 'res/drawable*/icon.png'
-unzip -p "$game" lib/armeabi-v7a/libRSBR.so >apk/lib/arm64-v8a/libRSBR32.so
-cp "$obb"/{main.25,patch.42}.com.playstation.runsackboyrun.obb apk/assets/obb/
-sha256sum -c --quiet "$here/game.sha256" || die "these are not the files of version 1.0.4"
-cp "$here"/res/values/*.xml res/values/
+if [[ -z $parts ]]; then
+    echo "== game files"
+    unzip -qo "$game" 'assets/fonts/*' -d apk
+    unzip -qo "$game" 'res/raw/*.mp3' 'res/drawable*/icon.png'
+    unzip -p "$game" lib/armeabi-v7a/libRSBR.so >apk/lib/arm64-v8a/libRSBR32.so
+    cp "$obb"/{main.25,patch.42}.com.playstation.runsackboyrun.obb apk/assets/obb/
+    sha256sum -c --quiet "$here/game.sha256" || die "these are not the files of version 1.0.4"
+    cp "$here"/res/values/*.xml res/values/
+fi
 
 echo "== runtime"
 [[ -d runtime/.git ]] || git clone -q "$upstream" runtime
@@ -80,7 +88,7 @@ git -C runtime clean -qfd src
 git -C runtime apply "$here/runtime.patch"
 cp -R "$here/runtime/." runtime/
 printf '#define %s "%s"\n' EDITION_NAME "MattFor Edition" EDITION_VERSION "$version" \
-    EDITION_SUPPORT "Support MattFor's ports:" EDITION_LINK ko-fi.com/mattfor >runtime/src/game/edition.h
+    EDITION_SUPPORT "Support MattFor's ports\\r\\non Ko-fi" EDITION_LINK ko-fi.com/mattfor >runtime/src/game/edition.h
 for f in LICENSE third_party/{boost/LICENSE_1_0.txt,dynarmic/LICENSE.txt} \
     third_party/dynarmic/externals/{fmt/LICENSE.rst,mcl/LICENSE,oaknut/LICENSE,robin-map/LICENSE}; do
     cp "runtime/$f" "apk/assets/licenses/${f//\//-}"
@@ -101,6 +109,14 @@ mapfile -d '' classes < <(find classes -name '*.class' -print0)
 "$tools/d8" --release --min-api 31 --lib "$platform" --output apk "${classes[@]}"
 "$tools/dexdump" apk/classes.dex >dex.txt
 python3 -I "$here/check-java.py" "$here/java-lookups.txt" dex.txt
+
+if [[ -n $parts ]]; then
+    rm -rf apk/assets/obb
+    mkdir -p "$parts"
+    cp -R apk/. "$parts/"
+    printf '%s\n' "$parts"
+    exit
+fi
 
 echo "== apk"
 "$tools/aapt2" compile --dir res -o res.zip

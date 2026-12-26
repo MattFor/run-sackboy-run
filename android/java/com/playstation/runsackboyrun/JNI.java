@@ -36,8 +36,8 @@ public class JNI {
 
     static native void SetPlayerName(String name);
 
-    /** Pixels between the screen edges and the menus: left and right, top and bottom. */
-    static native void SetEdges(int side, int top);
+    /** Pixels between the screen edges and the menus: left and right, top and bottom. And pixels for a dp. */
+    static native void SetEdges(int side, int top, float density);
 
     // ------------------------------------------------------------ store
 

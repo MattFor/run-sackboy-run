@@ -70,7 +70,7 @@ public class RSBR extends NativeActivity {
         boolean upright = window.width() < window.height();
         float density = getResources().getDisplayMetrics().density;
         JNI.SetEdges(Math.max(Math.round(44 * density), upright ? top : side),
-                Math.max(Math.round(14 * density), upright ? side : top));
+                Math.max(Math.round(14 * density), upright ? side : top), density);
         view.getHolder().setFixedSize(size.x, size.y);
         return true;
     }

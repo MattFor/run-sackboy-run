@@ -12,7 +12,9 @@
 #include "../hle/hle.h"
 #include "../mem.h"
 #include "edition.h"  // written by build.sh
+#include "mug.h"
 #include "span.h"
+#include "touch.h"
 
 namespace zb::game {
 namespace {
@@ -57,7 +59,7 @@ u32 get_loc(i32 id, i32 language) {
     static const gaddr start = hle::static_string("CHANGE NAME");
     static const gaddr results = hle::static_string("CHANGE YOUR\r\nPLAYER NAME");
     static const gaddr edition = hle::static_string(EDITION_NAME " v" EDITION_VERSION);
-    static const gaddr support = hle::static_string(EDITION_SUPPORT "\r\n" EDITION_LINK);
+    static const gaddr support = hle::static_string(EDITION_SUPPORT);
     if (id == 0x1d3) return options;
     if (id == 0x287) return start;
     if (id == 0x29d) return results;
@@ -72,56 +74,6 @@ u32 get_loc(i32 id, i32 language) {
     for (auto [from, to] : {std::pair{" left!", "!"}, {"SAVE-ME HEARTS", "HEARTS"}, {"MEGA-LUCKY", "MEGA"}})
         if (size_t i = s.find(from); i != s.npos) s.replace(i, strlen(from), to);
     return hle::static_string(s);
-}
-
-// ------------------------------------------------------------ options page
-
-gaddr g_update_bounds = 0;  // Menu::Widget::UpdateBounds()
-
-void update(u32 widget) { cpu::call(g_update_bounds, cpu::Args().u32v(widget)); }
-
-void set_image(u32 widget, u32 image, float scale) {
-    wr<u32>(widget + 0xcc, image);
-    wr<float>(widget + 0x14, scale);
-    update(widget);
-}
-
-// Runs before MenuOptions::OnBeginEnter(). The row holds six items of 100 bytes at 0x68, each with its icon at 0x20, the
-// box and the picture of its tick at 0x38 and 0x50. The first was the analytics switch, the fifth the Facebook switch.
-u32 options_enter(u32 self, u32 r1) {
-    const u32 first = self + 0x68, fifth = first + 4 * 100;
-    for (u32 slot : {first + 0x38, first + 0x50, fifth + 0x38, fifth + 0x50}) {
-        u32 widget = rd<u32>(slot);
-        wr<u32>(widget, rd<u32>(widget) & ~0x10u);  // hidden, as the game does for the picture quality
-        update(widget);
-    }
-    set_image(rd<u32>(first + 0x20), 0x16a, 1.0f);  // icon_game_info
-    wr<float>(first + 0x2c, 86.0f / 130.0f);        // to the size of the other icons in the row
-    set_image(rd<u32>(self + 0x60), 0x74, 130.0f / 148.0f);  // icon_hearts, for the link
-
-    // The link stands off a bit: its text is wider than the others. Three widgets each: button, picture, text.
-    for (u32 i : {0u, 4u, 8u}) {
-        const float credits = rd<float>(rd<u32>(self + 0x44 + i) + 0x38), info = rd<float>(rd<u32>(self + 0x50 + i) + 0x38);
-        const u32 link = rd<u32>(self + 0x5c + i);
-        wr<float>(link + 0x38, 2 * info - credits + 55);
-        update(link);
-    }
-
-    // The text of the link takes a tap like the round button above it.
-    const u32 text = rd<u32>(self + 0x64);
-    wr<u32>(text, rd<u32>(text) | 0x400);
-    wr<u32>(text + 0xf0, 3);   // touch area around the middle of the text, where it is drawn
-    wr<u32>(text + 0x118, 1);  // the tap sound of the button
-    update(text);
-    return r1;
-}
-
-// Runs before MenuOptions::OnRelease(Widget*): a tap on the edition entry counts as one on GAME INFO, a tap on the text
-// of the link as one on its button.
-u32 options_release(u32 self, u32 widget) {
-    if (widget == rd<u32>(self + 0x64)) return rd<u32>(self + 0x5c);
-    bool edition = widget == rd<u32>(self + 0x68) || widget == rd<u32>(self + 0x68 + 0x38);
-    return edition ? rd<u32>(self + 0x50) : widget;
 }
 
 // ------------------------------------------------------------ credits
@@ -308,6 +260,162 @@ u32 render(u32 buffer, u32 r1) {
     return r1;
 }
 
+// ------------------------------------------------------------ options page
+
+gaddr g_update_bounds = 0;  // Menu::Widget::UpdateBounds()
+
+void update(u32 widget) { cpu::call(g_update_bounds, cpu::Args().u32v(widget)); }
+
+void set_image(u32 widget, u32 image, float scale) {
+    wr<u32>(widget + 0xcc, image);
+    wr<float>(widget + 0x14, scale);
+    update(widget);
+}
+
+// FreeTypeFont::Render(): makes the texture of a text, again after the window was lost. For this text the mug goes in,
+// four times as fine, because the button shows it large.
+constexpr const char* kCup = "(cup)";
+
+u32 render_text(u32 font, u32 text, u32 size, u32 metrics, u32 justify) {
+    const bool cup = !strcmp(static_cast<const char*>(hp(text)), kCup);
+    const u32 fine = cup ? 4 : 1;
+    const u32 texture = u32(cpu::call(
+        g_lib + 0x4d9fc, cpu::Args().u32v(font).u32v(text).u32v(size * fine).u32v(metrics).u32v(justify)));
+    if (!texture || !cup) return texture;
+    for (u32 i : {0u, 4u}) wr<i32>(metrics + i, rd<i32>(metrics + i) / i32(fine));  // the size on the page stays
+    const int width = rd<u16>(texture + 0x1c), height = rd<u16>(texture + 0x1e), left = (width - height) / 2;
+    const gaddr pixels = mem::gmalloc(width * height * 4);
+    if (!pixels) return texture;
+    for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+            wr<u32>(pixels + (y * width + x) * 4, mug_alpha(x - left, y, height) << 24 | 0xffffff);
+    cpu::call(g_lib + 0x1d2dd8, cpu::Args().u32v(texture).u32v(pixels));  // Texture::SetData
+    mem::gfree(pixels);
+    return texture;
+}
+
+// Runs before MenuOptions::OnBeginEnter(). The row holds six items of 100 bytes at 0x68, each with its icon at 0x20, the
+// box and the picture of its tick at 0x38 and 0x50. The first was the analytics switch, the fifth the Facebook switch.
+u32 options_enter(u32 self, u32 r1) {
+    const u32 first = self + 0x68, fifth = first + 4 * 100;
+    for (u32 slot : {first + 0x38, first + 0x50, fifth + 0x38, fifth + 0x50}) {
+        u32 widget = rd<u32>(slot);
+        wr<u32>(widget, rd<u32>(widget) & ~0x10u);  // hidden, as the game does for the picture quality
+        update(widget);
+    }
+    set_image(rd<u32>(first + 0x20), 0x16a, 1.0f);  // icon_game_info
+    wr<float>(first + 0x2c, 86.0f / 130.0f);        // to the size of the other icons in the row
+
+    // The third button is the link: a wide one, with its cup and its text inside. Three widgets each: button, picture,
+    // text. The row stays in the middle of the page.
+    static const gaddr cup = hle::static_string(kCup);
+    const u32 box = rd<u32>(self + 0x5c), picture = rd<u32>(self + 0x60), text = rd<u32>(self + 0x64);
+    constexpr float kButton = 118, kWide = 540;
+    const float space = Screen().right() - 2 * kButton - kWide, gap = std::min(70.0f, space / 4);
+    const float left = space / 2 - gap, wide = left + 2 * (kButton + gap);
+    for (u32 i : {0u, 4u, 8u}) {
+        wr<float>(rd<u32>(self + 0x44 + i) + 0x38, left + kButton / 2);
+        wr<float>(rd<u32>(self + 0x50 + i) + 0x38, left + kButton / 2 + kButton + gap);
+        update(rd<u32>(self + 0x44 + i));
+        update(rd<u32>(self + 0x50 + i));
+    }
+    const float middle = rd<float>(box + 0x3c);
+    wr<float>(box + 0x38, wide + kWide / 2);
+    wr<float>(box + 0x40, kWide);
+    wr<u32>(picture, (rd<u32>(picture) & ~7u) | 0x40000);  // a text, to be measured again
+    wr<u32>(picture + 0xcc, 0);
+    wr<u32>(picture + 0xdc, cup);
+    wr<u32>(picture + 0xe0, ~0u);
+    wr<u32>(text, rd<u32>(text) | 0x40000);
+    wr<float>(text + 0x18, 0);  // straight
+    for (auto [widget, x, size] : {std::tuple{picture, wide + 74, 3.4f}, {text, wide + 318, 1.25f}}) {
+        wr<float>(widget + 0x14, 1);
+        wr<float>(widget + 0x38, x);
+        wr<float>(widget + 0x3c, middle);
+        wr<float>(widget + 0x40, 0);
+        wr<float>(widget + 0x44, 0);
+        wr<u32>(widget + 0xe4, 5);  // centred on this point
+        wr<float>(widget + 0xec, size);
+        wr<u32>(widget + 0xf0, 2);
+        wr<u32>(widget + 0x10c, 20);
+    }
+    for (u32 widget : {box, picture, text}) update(widget);
+    return r1;
+}
+
+// Runs before MenuOptions::OnRelease(Widget*): a tap on the edition entry counts as one on GAME INFO.
+u32 options_release(u32 self, u32 widget) {
+    bool edition = widget == rd<u32>(self + 0x68) || widget == rd<u32>(self + 0x68 + 0x38);
+    return edition ? rd<u32>(self + 0x50) : widget;
+}
+
+// ------------------------------------------------------------ pop-ups
+
+// Menu::PushPage(): no advert opens by itself after a run or on the title page. The game goes on as it does when another
+// page is open: there it does not push either, but marks the pop-up as shown. The same page from a tap still opens.
+void push_page(JitCtx& j, u32 page, u32 layer, u32 on_top) {
+    // From NagPage::Setup: shop reminder, upgrade reminder, Double Bubble, What's new, Free Boosts, Auto-Shield, Bumper
+    // Pack, Mega Pack twice
+    static constexpr u32 kAdverts[] = {0x05, 0x0f, 0x15, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37};
+    if (page && rd<u32>(page) == g_lib + 0x223f18 && std::ranges::count(kAdverts, rd<u32>(page + 0x210)) &&  // NagPage
+        called_from(j, {{0x1592d0, 4044}, {0x15a29c, 3408}, {0x161494, 7308}}))  // Results::CheckNagStats and
+        return;  // CheckNagStatsShowOnce, IntroScreen::OnUpdate
+    cpu::call(g_lib + 0x1d7778, cpu::Args().u32v(page).u32v(layer).u32v(on_top));
+}
+
+// ------------------------------------------------------------ touch
+
+// The events, the frames and the player all run on the game's thread.
+Touches g_touches;
+std::atomic<float> g_density{1};  // pixels for 1/160 inch, from Java with the edges
+
+struct GameTouches {  // Resource::OnTouchBegan, OnTouchMoved and OnTouchEnded; the game counts fingers from 1
+    static void send(u32 function, u32 id, float x, float y) {
+        cpu::call(g_lib + function, cpu::Args().u32v(id + 1).f32v(x).f32v(y).u32v(0));
+    }
+    void began(u32 id, float x, float y) const { send(0x1c4124, id, x, y); }
+    void moved(u32 id, float x, float y) const { send(0x1c41e0, id, x, y); }
+    void ended(u32 id, float x, float y) const { send(0x1c4364, id, x, y); }
+};
+
+void touch_began(u32 finger, float x, float y) { g_touches.down(finger - 1, x, y); }
+void touch_moved(u32 finger, float x, float y) { g_touches.move(finger - 1, x, y); }
+void touch_ended(u32 finger, float x, float y) {
+    g_touches.move(finger - 1, x, y);
+    g_touches.up(finger - 1);
+}
+
+// Resource::ResetTouches(): the event handler calls it for the last finger, the game for a tap on the shield.
+void touch_reset(JitCtx& j) {
+    if (called_from(j, {{0x1ba324, 396}})) return g_touches.up_all();
+    g_touches.ignore();
+    cpu::call(g_lib + 0x1c42c4, cpu::Args());
+}
+
+// Runs before AppMain::UpdateFrame()
+u32 touch_frame(u32, u32 r1) {
+    g_touches.dp = g_density;
+    g_touches.frame(GameTouches());
+    return r1;
+}
+
+// AppMain::TouchGetDragDelta(bool). Player::Update asks it from the third frame of a touch on: more than 40 to the right
+// (left in a mirrored world) is a dash, all else a jump. The player is in r4.
+void drag_delta(JitCtx& j, u32 out, u32 rear) {
+    if (!called_from(j, {{0x1903b0, 11504}})) {
+        cpu::call(g_lib + 0x121c60, cpu::Args().u32v(out).u32v(rear));
+        return;
+    }
+    const u32 player = j.r()[4];
+    const bool first = !rd<u8>(player + 0xe01) && !rd<u8>(player + 0xe04);  // this touch has not dashed or jumped
+    const bool busy = rd<i32>(player + 0xe3c) || rd<u8>(player + 0xe08) || rd<u8>(player + 0xe26);  // it refuses a dash
+    const float side = cpu::call(g_lib + 0x11e83c, cpu::Args()) & 1 ? -1 : 1;  // AppMain::GetReversed
+    const auto gesture = g_touches.swipe(side, first, busy);
+    wr<float>(out, gesture == Touches::Gesture::kDash ? 1000 * side : 0);
+    wr<float>(out + 4, 0);
+    if (gesture == Touches::Gesture::kWait) j.r()[14] = g_lib + 0x191558;  // return behind the jump: ask again next frame
+}
+
 // ------------------------------------------------------------ text and touch size
 
 constexpr u32 kFonts = 0x241348, kFontSizes = 0x2277bc;
@@ -456,9 +564,17 @@ void apply(elf::Module* m) {
     patch(m, 0x1ad0cc, 0xEBFA29CD, kMovR0False);  // after a new best score,
     patch(m, 0x15ace0, 0x1AFFFF6C, 0xEAFFFF6C);   // and after every fourth run
 
+    import_hook(m, 0x224e04, 0x4d9fc, &adapt<render_text>, "FreeTypeFont::Render");
     import_hook(m, 0x225280, 0x1c1f30, &adapt<screen_size<kWidth, &g_side>>, "GetScreenWidth");
     import_hook(m, 0x226048, 0x1c1f50, &adapt<screen_size<kHeight, &g_top>>, "GetScreenHeight");
     import_hook(m, 0x224f2c, 0x1c3e30, &adapt<touch_position>, "TouchGetPosition");
+    import_hook(m, 0x2258a4, 0x1c4124, &adapt<touch_began>, "OnTouchBegan");
+    import_hook(m, 0x2251b4, 0x1c41e0, &adapt<touch_moved>, "OnTouchMoved");
+    import_hook(m, 0x225940, 0x1c4364, &adapt<touch_ended>, "OnTouchEnded");
+    import_hook(m, 0x225850, 0x1c42c4, &adapt<touch_reset>, "ResetTouches");
+    import_hook(m, 0x2263f8, 0x121c60, &adapt<drag_delta>, "TouchGetDragDelta");
+    before(m, 0x121fac, 0xE92D4FF0, 0xED2D8B06, &adapt<touch_frame>, "UpdateFrame");
+    import_hook(m, 0x22628c, 0x1d7778, &adapt<push_page>, "PushPage");
     import_hook(m, 0x22557c, 0x11a8b4, &adapt<project>, "Project");
     import_hook(m, 0x224d3c, 0x119574, &adapt<unproject>, "Unproject");
     before(m, 0x11a9d0, 0xE92D41F0, 0xED2D8B0C, &adapt<scale>, "InitGraphics");
@@ -512,9 +628,11 @@ FILE* open_obb(const char* path) {
 
 }  // namespace zb::game
 
-extern "C" JNIEXPORT void JNICALL Java_com_playstation_runsackboyrun_JNI_SetEdges(JNIEnv*, jclass, jint side, jint top) {
+extern "C" JNIEXPORT void JNICALL Java_com_playstation_runsackboyrun_JNI_SetEdges(JNIEnv*, jclass, jint side, jint top,
+                                                                                  jfloat density) {
     zb::game::g_side = side;
     zb::game::g_top = top;
+    zb::game::g_density = density;
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_playstation_runsackboyrun_JNI_SetPlayerName(JNIEnv* env, jclass, jstring name) {

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run by `release`: the recipe has the version and the sources of the port, and only a build from the original can change it.
+# Needs a clone of android-game-ports beside this one.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+game=patcher/run-sackboy-run
+sources=$(../android-game-ports/patcher/sources.sh "$game")
+{ grep -q "^version.[0-9]*.$1$" "$game/recipe/recipe.txt" && grep -q "^sources.$sources$" "$game/recipe/recipe.txt"; } || {
+    echo "the recipe is not for $1, or older than its sources. Run in android-game-ports: EDITION_VERSION=$1 patcher/recipe $PWD/patcher/run-sackboy-run GAME_APK" >&2
+    exit 1
+}
+if grep -q '@0\{40\}' .github/workflows/release.yml; then
+    echo 'release.yml has no commit of android-game-ports yet' >&2
+    exit 1
+fi

@@ -1,9 +1,9 @@
-# Run Sackboy Run Tools
+# Run Sackboy Run
 
-[![CI](https://github.com/MattFor/run-sackboy-run-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/run-sackboy-run-tools/actions/workflows/ci.yml)
+[![CI](https://github.com/MattFor/run-sackboy-run/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/run-sackboy-run/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Rebuild Run Sackboy! Run! from your own copy as one app for 64-bit Android phones.
+Rebuild Run Sackboy! Run! from the player's own copy as one app for 64-bit Android phones.
 
 ![Four views of the game at the shape of a phone screen: the title page, a run, the sticker album and the shop](docs/images/showcase.png)
 
@@ -11,25 +11,34 @@ The game is by Firesprite and PlayStation Mobile. It left Google Play and has on
 
 ## Features
 
+- A patcher app makes the game on the phone from the player's own copy. It needs no computer.
 - One APK holds the game and its data. There are no OBB files to copy.
 - The picture fills the whole screen, also beside the camera.
-- The store works offline and costs nothing, because the publisher closed it.
+- The dash works with a short, slow or quick swipe.
+- The store works offline and costs nothing, because the publisher closed it. No offers open by themselves.
 - Choose the player name that the game shows.
 - Hold the icon of the game for **Back up save** and **Restore save**.
-- A new build installs over the old one and keeps your progress.
+- A new build installs over the old one and keeps the progress.
 
 ## Requirements
 
-- Your own `com.playstation.runsackboyrun` 1.0.4 and its two OBB files
-- An ARM64 phone with Android 12 or newer
+- The player's own `com.playstation.runsackboyrun` 1.0.4 and its two OBB files
+- An ARM64 phone with Android 12 or newer. The patcher app needs Android 13.
+
+To build on a computer:
+
 - Linux with `git`, `unzip`, `python3` and JDK 17
 - Android SDK: platform 35, build-tools 36.0.0, CMake 3.22.1 and NDK r27
 
 ## Install
 
+Download [run-sackboy-run-patcher.apk](https://github.com/MattFor/run-sackboy-run/releases/latest/download/run-sackboy-run-patcher.apk) and open it on the phone. It holds no file of the game: it asks for the original APK and its two OBB files, builds the game and hands it to Android's installer. Keep the app, because it has the signing key for updates. **Clear storage** also deletes the key.
+
+To build on a computer:
+
 ```sh
-git clone https://github.com/MattFor/run-sackboy-run-tools
-cd run-sackboy-run-tools
+git clone https://github.com/MattFor/run-sackboy-run
+cd run-sackboy-run
 ./install
 ```
 
@@ -43,7 +52,7 @@ run-sackboy-run-build com.playstation.runsackboyrun_1.0.4.apk obb-folder run-sac
 adb install -r run-sackboy-run.apk
 ```
 
-The APK holds the game, so keep it for yourself. [docs/details.md](docs/details.md) has the checksums of the original files, the options and what the recipe changes.
+The APK holds the game, so keep it private. [docs/details.md](docs/details.md) has the checksums of the original files, the options and what the recipe changes.
 
 ## Removal
 

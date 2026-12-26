@@ -1,0 +1,42 @@
+game	Run Sackboy! Run!
+package	com.playstation.runsackboyrun
+version	105	1.1.0
+sources	749924d9a9e97eb6d51aa203397836f3207484a8b58da8e233e635b6508f2e75
+input	3d7baa54c1457b1d905dae9559423dfb743a99678b484be83c6f346b8f4921a4	APK of Run Sackboy! Run! 1.0.4 (com.playstation.runsackboyrun)	20868591
+input	4882c0c9efa012cf0789a80e0dd6e670ef9f09fef6d594890f75f05db2478ce9	main.25.com.playstation.runsackboyrun.obb	255469712
+input	e4dea65cd94e35ee74056d6cba9807bfd0972a7dcafced791a572fc7ad774783	patch.42.com.playstation.runsackboyrun.obb	29929420
+file	AndroidManifest.xml	deflated	delta	0	AndroidManifest.xml	0.delta	256947a0b58a2c1cb5567d17f0d55133a0b236486c9a5108396f8ec1e1463cce
+file	res/drawable/icon.png	stored	same	0	res/drawable/icon.png
+file	res/drawable-mdpi-v4/icon.png	stored	same	0	res/drawable-mdpi-v4/icon.png
+file	res/drawable-hdpi-v4/icon.png	stored	same	0	res/drawable-hdpi-v4/icon.png
+file	res/drawable-xhdpi-v4/icon.png	stored	same	0	res/drawable-xhdpi-v4/icon.png
+file	res/drawable-xxhdpi-v4/icon.png	stored	same	0	res/drawable-xxhdpi-v4/icon.png
+file	res/raw/avalonia.mp3	stored	same	0	res/raw/avalonia.mp3
+file	res/raw/canyons.mp3	stored	same	0	res/raw/canyons.mp3
+file	res/raw/credits.mp3	stored	same	0	res/raw/credits.mp3
+file	res/raw/gardens.mp3	stored	same	0	res/raw/gardens.mp3
+file	res/raw/home.mp3	stored	same	0	res/raw/home.mp3
+file	res/raw/homexmas.mp3	stored	same	0	res/raw/homexmas.mp3
+file	resources.arsc	stored	delta	0	resources.arsc	1.delta	0827159c7bf7ac1c2895290646a0d9e2acb47df0c702f6840aaa241c79f769fe
+file	classes.dex	stored	part	classes.dex
+file	assets/fonts/Arial_rounded_bold.ttf	deflated	same	0	assets/fonts/Arial_rounded_bold.ttf
+file	assets/fonts/Crikey_squat.ttf	deflated	same	0	assets/fonts/Crikey_squat.ttf
+file	assets/fonts/Crikey_tall.ttf	deflated	same	0	assets/fonts/Crikey_tall.ttf
+file	assets/fonts/EigerdalsHeavy.ttf	deflated	same	0	assets/fonts/EigerdalsHeavy.ttf
+file	assets/fonts/FBNewRoundGothicBold.ttf	deflated	same	0	assets/fonts/FBNewRoundGothicBold.ttf
+file	assets/fonts/GloberHeavy.ttf	deflated	same	0	assets/fonts/GloberHeavy.ttf
+file	assets/fonts/HyGothic.ttf	deflated	same	0	assets/fonts/HyGothic.ttf
+file	assets/fonts/InsanBold.ttf	deflated	same	0	assets/fonts/InsanBold.ttf
+file	assets/fonts/MYuenSemiBoldSimp.ttf	deflated	same	0	assets/fonts/MYuenSemiBoldSimp.ttf
+file	assets/fonts/MYuenSemiBoldTrad.ttf	deflated	same	0	assets/fonts/MYuenSemiBoldTrad.ttf
+file	assets/licenses/LICENSE	deflated	part	assets/licenses/LICENSE
+file	assets/licenses/third_party-boost-LICENSE_1_0.txt	deflated	part	assets/licenses/third_party-boost-LICENSE_1_0.txt
+file	assets/licenses/third_party-dynarmic-LICENSE.txt	deflated	part	assets/licenses/third_party-dynarmic-LICENSE.txt
+file	assets/licenses/third_party-dynarmic-externals-fmt-LICENSE.rst	deflated	part	assets/licenses/third_party-dynarmic-externals-fmt-LICENSE.rst
+file	assets/licenses/third_party-dynarmic-externals-mcl-LICENSE	deflated	part	assets/licenses/third_party-dynarmic-externals-mcl-LICENSE
+file	assets/licenses/third_party-dynarmic-externals-oaknut-LICENSE	deflated	part	assets/licenses/third_party-dynarmic-externals-oaknut-LICENSE
+file	assets/licenses/third_party-dynarmic-externals-robin-map-LICENSE	deflated	part	assets/licenses/third_party-dynarmic-externals-robin-map-LICENSE
+file	assets/obb/main.25.com.playstation.runsackboyrun.obb	stored	same	1	*
+file	assets/obb/patch.42.com.playstation.runsackboyrun.obb	stored	same	2	*
+file	lib/arm64-v8a/libRSBR.so	deflated	part	lib/arm64-v8a/libRSBR.so
+file	lib/arm64-v8a/libRSBR32.so	deflated	same	0	lib/armeabi-v7a/libRSBR.so

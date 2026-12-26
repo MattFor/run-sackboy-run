@@ -36,8 +36,14 @@ if EDITION_VERSION=1.0 "$build" "$tmp/game.apk" "$tmp/obb" 2>/dev/null; then fai
 if KEYSTORE=$tmp/none.jks "$build" "$tmp/game.apk" "$tmp/obb" 2>"$tmp/log"; then fail 'took a key that is not there'; fi
 grep -q 'no key' "$tmp/log" || fail 'a lost key was not noticed first'
 
-g++ -std=c++20 -Wall -Wextra -Werror -o "$tmp/span-test" "$src/tests/span-test.cpp"
-"$tmp/span-test"
+# the parts for the patcher app need no file of the game: the build goes on to the download of the source
+"$build" --parts "$tmp/parts" >"$tmp/log" 2>&1 || true
+[[ -e $tmp/git-ran ]] || fail "--parts stopped too early: $(<"$tmp/log")"
+
+for t in span touch; do
+    g++ -std=c++20 -Wall -Wextra -Werror -o "$tmp/$t-test" "$src/tests/$t-test.cpp"
+    "$tmp/$t-test"
+done
 javac -d "$tmp/classes" "$src/android/java/com/playstation/runsackboyrun/PlayerName.java" "$src/tests/PlayerNameTest.java"
 java -cp "$tmp/classes" com.playstation.runsackboyrun.PlayerNameTest
 

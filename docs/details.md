@@ -12,6 +12,18 @@ Run Sackboy! Run! (`com.playstation.runsackboyrun`) has one engine library, `lib
 | `main.25.com.playstation.runsackboyrun.obb`  | 255,469,712 bytes | `4882c0c9efa012cf0789a80e0dd6e670ef9f09fef6d594890f75f05db2478ce9` |
 | `patch.42.com.playstation.runsackboyrun.obb` | 29,929,420 bytes  | `e4dea65cd94e35ee74056d6cba9807bfd0972a7dcafced791a572fc7ad774783` |
 
+## Patcher app
+
+The app needs about 1 GB of free storage while it builds, and no network. It checks the SHA-256 of each file. Its signing key is made on the phone and never leaves it, so a later version installs over the present one only while the app is on the phone. **Clear storage** in Android's settings also deletes the key.
+
+A copy that `run-sackboy-run-build` made, or the game from Google Play, has a different signature. Android refuses the new copy then. The app says so before it builds, and shows how to back up the save first. Android deletes the save together with the game.
+
+`patcher/run-sackboy-run/recipe` says what the app copies from the original and what it changes. The scripts of [android-game-ports](https://github.com/MattFor/android-game-ports) make the recipe and the app. Make the recipe again after each change of `android/` and for each release:
+
+```sh
+EDITION_VERSION=X.Y.Z ../android-game-ports/patcher/recipe "$PWD/patcher/run-sackboy-run" GAME_APK
+```
+
 ## Options
 
 | Variable           | Default                          | Use                                                  |
@@ -22,11 +34,11 @@ Run Sackboy! Run! (`com.playstation.runsackboyrun`) has one engine library, `lib
 | `JOBS`             | one for each processor           | compiler jobs                                        |
 | `KEYSTORE`         | made on first use                | the signing key; `none` leaves the APK unsigned      |
 | `KEY_ALIAS`        | `rsbr64`                         | the name of the key in the keystore                  |
-| `KEY_PASS_FILE`    | none                             | a file with the password of your keystore            |
+| `KEY_PASS_FILE`    | none                             | a file with the password of the keystore             |
 | `EDITION_VERSION`  | newest release                   | the version after `MattFor Edition` in the game      |
 | `APP_ID`           | the name of the original app     | a different package name, to install beside the game |
 
-The key is in `~/.local/share/run-sackboy-run-tools/key.jks`. Keep it: Android installs an update only when it has the same signature. Without the key you must remove the app, and that deletes its progress.
+The key is in `~/.local/share/run-sackboy-run-tools/key.jks`. Keep it: Android installs an update only when it has the same signature. Without the key, an update needs the removal of the app, and that deletes its progress.
 
 An original copy from Google Play has the signature of Sony. Remove it before the first installation.
 
@@ -36,8 +48,11 @@ An original copy from Google Play has the signature of Sony. Remove it before th
 - `android/java/` replaces the Java part of the game: start, store, music, sign-in and the player name. The original Java part does not go into the new APK.
 - The store grants an item at once and asks no server.
 - The Facebook button now opens the player name. The analytics switch shows `MattFor Edition` and its version.
+- The third button of the options, which was for a privacy page, opens the Ko-fi page.
+- `touch.h` stands between the touches of Android and the game. A swipe of 16 dp (2.5 mm) in 9 frames is a dash. The game alone needs a swipe of about 250 mm per second.
+- The pages with offers and news do not open by themselves on the title page or after a run. A tap still opens them.
 - The app asks for no network permission. The statistics and the PlayStation sign-in are gone.
-- `android/save-kit/` adds the save backup. The file that it writes goes to a folder that you choose.
+- `android/save-kit/` adds the save backup. The file that it writes goes to a folder that the player chooses.
 
 ## Run the build in a sandbox
 

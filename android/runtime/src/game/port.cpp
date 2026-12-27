@@ -358,8 +358,12 @@ void push_page(JitCtx& j, u32 page, u32 layer, u32 on_top) {
     // Pack, Mega Pack twice
     static constexpr u32 kAdverts[] = {0x05, 0x0f, 0x15, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37};
     if (page && rd<u32>(page) == g_lib + 0x223f18 && std::ranges::count(kAdverts, rd<u32>(page + 0x210)) &&  // NagPage
-        called_from(j, {{0x1592d0, 4044}, {0x15a29c, 3408}, {0x161494, 7308}}))  // Results::CheckNagStats and
-        return;  // CheckNagStatsShowOnce, IntroScreen::OnUpdate
+        called_from(j, {{0x1592d0, 4044}, {0x15a29c, 3408}, {0x161494, 7308}})) {  // Results::CheckNagStats and
+        // CheckNagStatsShowOnce, IntroScreen::OnUpdate. Setup has marked the page as open, and the title page takes no
+        // touch as long as it is: NagPage::OnFinishExit() closes it.
+        cpu::call(g_lib + 0x135fac, cpu::Args().u32v(page));
+        return;
+    }
     cpu::call(g_lib + 0x1d7778, cpu::Args().u32v(page).u32v(layer).u32v(on_top));
 }
 

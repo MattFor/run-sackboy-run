@@ -1,7 +1,7 @@
 game	Run Sackboy! Run!
 package	com.playstation.runsackboyrun
 version	106	1.1.0
-sources	aed920d8c81e6a082e84a5ae76a1069dd784f44a361a55a6a253c5814febd4d7
+sources	9fc5b7365ff0d35e6a297a8376f94ec636898adffd97b81b95e7d993aa11ad98
 input	3d7baa54c1457b1d905dae9559423dfb743a99678b484be83c6f346b8f4921a4	APK of Run Sackboy! Run! 1.0.4 (com.playstation.runsackboyrun)	20868591
 input	4882c0c9efa012cf0789a80e0dd6e670ef9f09fef6d594890f75f05db2478ce9	main.25.com.playstation.runsackboyrun.obb	255469712
 input	e4dea65cd94e35ee74056d6cba9807bfd0972a7dcafced791a572fc7ad774783	patch.42.com.playstation.runsackboyrun.obb	29929420

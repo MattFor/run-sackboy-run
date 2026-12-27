@@ -16,6 +16,8 @@ Run Sackboy! Run! (`com.playstation.runsackboyrun`) has one engine library, `lib
 
 The app needs about 1 GB of free storage while it builds, and no network. It checks the SHA-256 of each file. Its signing key is made on the phone and never leaves it, so a later version installs over the present one only while the app is on the phone. **Clear storage** in Android's settings also deletes the key.
 
+Android and Google Play Protect ask up to three questions before the installation. [Patcher apps](https://github.com/MattFor/android-game-ports/blob/v1.2.0/docs/details.md#patcher-apps) in Android Game Ports explains them, and what a scan sends to Google.
+
 A copy that `run-sackboy-run-build` made, or the game from Google Play, has a different signature. Android refuses the new copy then. The app says so before it builds, and shows how to back up the save first. Android deletes the save together with the game.
 
 `patcher/run-sackboy-run/recipe` says what the app copies from the original and what it changes. The scripts of [android-game-ports](https://github.com/MattFor/android-game-ports) make the recipe and the app. Make the recipe again after each change of `android/` and for each release:

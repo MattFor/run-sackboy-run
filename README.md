@@ -15,7 +15,7 @@ The game is by Firesprite and PlayStation Mobile. It left Google Play and has on
 - One APK holds the game and its data. There are no OBB files to copy.
 - The picture fills the whole screen, also beside the camera.
 - The dash works with a short, slow or quick swipe.
-- The store works offline and costs nothing, because the publisher closed it. No offers open by themselves.
+- The store works offline. No offers open by themselves.
 - Choose the player name that the game shows.
 - Hold the icon of the game for **Back up save** and **Restore save**.
 - A new build installs over the old one and keeps the progress.

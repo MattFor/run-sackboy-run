@@ -16,7 +16,7 @@ jobs:
   patcher:
     needs: ci
     # The patcher app is made by the scripts of this commit
-    uses: MattFor/android-game-ports/.github/workflows/patcher.yml@e55b26dfb26c3235cbc8fb99209dca577b995997
+    uses: MattFor/android-game-ports/.github/workflows/patcher.yml@ecbae89c1fef21303478ee9844f3a0d132356a13
     permissions:
       contents: write
       id-token: write

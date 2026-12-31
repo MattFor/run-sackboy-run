@@ -10,7 +10,7 @@ Rebuild Run Sackboy! Run! from the player's own copy as one app for 64-bit Andro
 
 ![Four views of the game at the shape of a phone screen: the title page, a run, the sticker album and the shop](docs/images/showcase.png)
 
-The game is by Firesprite and PlayStation Mobile. It left Google Play and has only 32-bit code, which new phones do not run. This recipe builds on [run-sackboy-run-arm64](https://github.com/KLM-corporation/run-sackboy-run-arm64) by KLM-corporation, which runs that code on a 64-bit phone.
+The game is by [Firesprite](https://firesprite.com) and [PlayStation Mobile](https://www.playstation.com). It left Google Play and has only 32-bit code, which new phones do not run. This recipe builds on [run-sackboy-run-arm64](https://github.com/KLM-corporation/run-sackboy-run-arm64) by [KLM-corporation](https://github.com/KLM-corporation), which runs that code on a 64-bit phone.
 
 ## Features
 
